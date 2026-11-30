@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>היומן שלנו</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Secular+One&family=Suez+One&family=Assistant:wght@400;700&family=Rubik+Bubbles&family=Varela+Round&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fb;--card:#fff;--ink:#3a2a3f;--acc:#e0559a;--line:#f1d6e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2a2030;--ink:#f6e9f1;--line:#4a3a52}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font,'Heebo'),sans-serif;font-size:var(--fs,16px)}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+h1{margin:0;font-size:1.4em;flex:1;color:var(--hc,var(--acc));font-family:var(--hf,inherit)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:0 14px}
+main{padding:10px 14px;max-width:1000px;margin:auto}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:1.5em;color:var(--mc,var(--ink));font-family:var(--mf,inherit)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dh{text-align:center;font-weight:700;color:var(--acc)}
+.day{background:var(--dc,var(--card));border:1px solid var(--line);border-radius:10px;min-height:92px;padding:4px;overflow:hidden;cursor:pointer}
+.day.today{outline:2px solid var(--acc)}.day.sel{background:var(--line)}
+.day small{opacity:.6}
+.it{font-size:.8em;margin-top:2px;line-height:1.2;word-break:break-word}
+.it img{max-width:100%;max-height:40px;border-radius:6px}
+.note{background:#fff3a8;color:#4a3d00;border-radius:4px;padding:2px 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+.stk{font-size:1.6em;cursor:pointer;background:none;padding:2px 4px;border:0;border-radius:8px}
+.big{font-size:1.4em}
+.chat{height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{background:var(--line);border-radius:12px;padding:6px 10px;max-width:80%}
+.msg.me{background:var(--acc);color:#fff;align-self:flex-start}
+.msg small{display:block;opacity:.7}
+.hide{display:none}
+#dp{display:none}
+#dp.open{display:block;position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);width:min(640px,94vw);max-height:70vh;overflow-y:auto;box-shadow:0 10px 40px #0005;margin:0}
+#bd{display:none;position:fixed;inset:0;background:#0006;z-index:40}#bd.open{display:block}
+#list .it{font-size:1.05em}
+#dt{font-size:1.3em;color:var(--acc)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:4px}
+.card small{opacity:.6}.card button{align-self:flex-start}#list .it img{max-height:240px}
+.it.title{font-weight:700;font-size:1.15em}.it.sub{font-weight:600;opacity:.8}.it.bold{font-weight:700;background:linear-gradient(transparent 55%,#ffe27a 55%)}
+.lk{color:var(--acc);font-weight:700;border-bottom:2px dotted var(--acc);cursor:pointer}
+#bub{position:fixed;z-index:60;max-width:240px;background:#fffbe0;color:#3a2a00;border:1px solid #e6d36a;border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px #0003;font-size:.9em}
+@media(max-width:600px){.day{min-height:64px}.it{font-size:.7em}}
+</style></head><body>
+<header><h1>💖 היומן שלנו</h1><button class="ghost" id="nameBtn">השם שלי</button><button class="ghost" id="styleBtn">🎨 עיצוב</button></header>
+<div class="tabs"><button id="t1">📅 לוח שנה</button><button class="ghost" id="t2">💬 צ'אט</button></div>
+<main>
+<div class="panel hide" id="setup">⚠️ עוד לא הודבקו הגדרות Firebase בקובץ, ולכן שום דבר לא נשמר.</div>
+<div id="cal">
+ <div class="nav"><button class="ghost" id="nx">›</button><b id="mt"></b><button class="ghost" id="pv">‹</button></div>
+ <div class="grid" id="g"></div>
+ <div class="panel" id="dp"><div class="row"><b id="dt" style="flex:1">בחרי יום</b><button class="ghost" id="cl">✕</button></div>
+  <div id="list"></div>
+  <button id="tg">➕ הוסיפי משהו ליום הזה</button><div id="addf" class="hide"><div class="row"><select id="kind"><option value="text">טקסט</option><option value="note">פתק</option><option value="title">כותרת</option><option value="sub">כותרת משנית</option><option value="bold">הדגשה</option></select>
+   <input type="color" id="ic" value="#3a2a3f"><label>גודל <input type="range" id="is" min="12" max="32" value="16"></label></div>
+  <textarea id="tx" rows="2" placeholder="מה מוסיפות ליום הזה?"></textarea>
+  <div class="row"><button id="add">הוסיפי</button><button class="ghost" id="lkb">🔗 הערה למילה</button><button class="ghost" id="ph">📷 תמונה</button><input type="file" id="file" accept="image/*" class="hide"></div>
+  <div class="row" id="stk"></div></div>
+ </div>
+</div>
+<div id="chatv" class="hide"><div class="panel"><div class="chat" id="chat"></div>
+ <div class="row"><input type="text" id="ct" placeholder="כתבי הודעה..."><button id="send">שלחי</button></div></div></div>
+<div class="panel hide" id="sp"><b>עיצוב הלוח</b>
+ <div class="row"><label>גופן <select id="sf"></select></label>
+ <label>גודל כתב <input type="range" id="ss" min="13" max="22" value="16"></label></div>
+ <div class="row"><label>צבע כתב <input type="color" id="sc" value="#3a2a3f"></label><label>רקע <input type="color" id="sb" value="#fff7fb"></label><label>צבע ראשי <input type="color" id="sa" value="#e0559a"></label></div>
+ <div class="row"><label>גופן חודש <select id="sm"></select></label><label>צבע חודש <input type="color" id="mcc" value="#e0559a"></label></div>
+ <div class="row"><label>גופן כותרת <select id="sh"></select></label><label>צבע כותרת <input type="color" id="hcc" value="#e0559a"></label><label>צבע משבצות <input type="color" id="dcc" value="#ffffff"></label></div>
+ <button id="ssave">שמרי לכולן</button></div>
+</main><div id="bd"></div><div id="bub" class="hide"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let db=null,me="anon",myName=(()=>{try{return localStorage.getItem("nm")||""}catch(e){return""}})();
+let view=new Date();view.setDate(1);let sel=null,items=[],pendingImg=null;
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const STK=["🌸","⭐","💖","🎂","🎉","✈️","🐱","🌈","☕","🎀","🍓","🦋"];
+$("stk").innerHTML=STK.map(s=>`<button class="stk" data-s="${s}">${s}</button>`).join("");
+$("stk").onclick=e=>{const s=e.target.dataset.s;if(s)save({kind:"sticker",text:s})};
+function theme(t){const r=document.documentElement.style;if(!t)return;
+ if(t.font)r.setProperty("--font",t.font);if(t.fs)r.setProperty("--fs",t.fs+"px");
+ if(t.bg)r.setProperty("--bg",t.bg);if(t.ink)r.setProperty("--ink",t.ink);if(t.acc)r.setProperty("--acc",t.acc);
+ for(const [k,v] of [["mf","--mf"],["mc","--mc"],["hf","--hf"],["hc","--hc"],["dc","--dc"]])if(t[k])r.setProperty(v,t[k])}
+function render(){
+ $("mt").textContent=view.toLocaleDateString("he-IL",{month:"long",year:"numeric"});
+ let h="אבגדהוש".split("").map(x=>`<div class="dh">${x}׳</div>`).join("");
+ const first=view.getDay(),n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ for(let i=0;i<first;i++)h+="<div></div>";
+ for(let d=1;d<=n;d++){const k=key(new Date(view.getFullYear(),view.getMonth(),d));
+  const its=items.filter(i=>i.date===k).map(itemHtml).join("");
+  h+=`<div class="day ${k===key(new Date())?"today":""} ${k===sel?"sel":""}" data-k="${k}"><small>${d}</small>${its}</div>`}
+ $("g").innerHTML=h;
+ if(sel){$("dt").textContent=new Date(sel+"T12:00").toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});$("list").innerHTML=(items.filter(i=>i.date===sel).map(i=>`<div class="card">${itemHtml(i)}<small>${esc(i.name||"")}</small>${i.by===me?`<button class="ghost" data-del="${i.id}">🗑</button>`:""}</div>`).join("")||"<p>אין עדיין כלום ביום הזה 🌸</p>")}
+}
+function esc(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function itemHtml(i){
+ if(i.kind==="photo")return `<div class="it"><img src="${i.img}"></div>`;
+ if(i.kind==="sticker")return `<div class="it big">${esc(i.text)}</div>`;
+ if(["title","sub","bold"].includes(i.kind))return `<div class="it ${i.kind}" style="color:${i.color||"inherit"}">${rich(i.text)}</div>`;
+ return `<div class="it ${i.kind==="note"?"note":""}" style="color:${i.color||"inherit"};font-size:${i.size||16}px">${rich(i.text)}</div>`}
+function openDay(o){if(o)$("addf").classList.add("hide");$("dp").classList.toggle("open",o);$("bd").classList.toggle("open",o)}
+$("g").onclick=e=>{const d=e.target.closest(".day");if(d){sel=d.dataset.k;render();openDay(true)}};
+$("tg").onclick=()=>$("addf").classList.toggle("hide");$("cl").onclick=()=>openDay(false);$("bd").onclick=()=>openDay(false);
+$("list").onclick=async e=>{const id=e.target.dataset.del;if(id&&db)await db.collection("items").doc(id).delete()};
+$("pv").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("nx").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+async function save(o){
+ if(!sel){alert("בחרי קודם יום בלוח");return}
+ if(!db){alert("צריך להיכנס לחשבון כדי לשמור");return}
+ if(!myName)askName();
+ const id="i"+Date.now()+Math.random().toString(36).slice(2,6);
+ await db.collection("items").doc(id).set({date:sel,by:me,name:myName,ts:Date.now(),...o})}
+$("add").onclick=async()=>{const t=$("tx").value.trim();if(!t)return;
+ await save({kind:$("kind").value,text:t,color:$("ic").value,size:+$("is").value});$("tx").value=""};
+$("ph").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+ im.onload=async()=>{const c=document.createElement("canvas"),s=Math.min(1,360/im.width);
+  c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  await save({kind:"photo",img:c.toDataURL("image/jpeg",.65)})};im.src=URL.createObjectURL(f);e.target.value=""};
+function askName(){const n=prompt("איך לקרוא לך?",myName);if(n){myName=n;try{localStorage.setItem("nm",n)}catch(e){}}}
+$("nameBtn").onclick=askName;
+function rich(s){return esc(s).replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,w,n)=>`<span class="lk" data-n="${n.replace(/"/g,"&quot;")}">${w}</span>`)}
+$("lkb").onclick=()=>{const t=$("tx"),s=t.selectionStart,e=t.selectionEnd;
+ if(s===e){alert("סמני קודם מילה בתוך הטקסט");return}
+ const n=prompt("מה ההערה למילה?");if(!n)return;
+ const w=t.value.slice(s,e).replace(/[\[\]|]/g," "),c=n.replace(/[\[\]|]/g," ");
+ t.value=t.value.slice(0,s)+"[["+w+"|"+c+"]]"+t.value.slice(e)};
+const FONTS=[["Heebo","רגיל"],["Secular One","עבה"],["Suez One","שואה"],["Assistant","נקי"],["Rubik Bubbles","בלון 🎈"],["Varela Round","עגול"],["Karantina","קרנטינה"]];
+["sf","sm","sh"].forEach(id=>$(id).innerHTML=FONTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join(""));
+const bub=$("bub");
+function showBub(el){bub.textContent=el.dataset.n;bub.classList.remove("hide");const r=el.getBoundingClientRect();bub.style.left=Math.max(8,Math.min(innerWidth-bub.offsetWidth-8,r.left))+"px";bub.style.top=(r.bottom+8)+"px"}
+document.addEventListener("mouseover",e=>{const l=e.target.closest(".lk");if(l)showBub(l);else if(!e.target.closest("#bub"))bub.classList.add("hide")});
+document.addEventListener("click",e=>{const l=e.target.closest(".lk");if(l){e.stopPropagation();showBub(l)}else bub.classList.add("hide")},true);
+$("styleBtn").onclick=()=>$("sp").classList.toggle("hide");
+$("ssave").onclick=async()=>{const t={font:$("sf").value,fs:$("ss").value,ink:$("sc").value,bg:$("sb").value,acc:$("sa").value,mf:$("sm").value,mc:$("mcc").value,hf:$("sh").value,hc:$("hcc").value,dc:$("dcc").value};theme(t);
+ if(db)try{await db.collection("settings").doc("theme").set(t)}catch(e){alert("רק מי שיש לה הרשאה יכולה לשמור עיצוב לכולן")}};
+function tab(c){$("cal").classList.toggle("hide",c);$("chatv").classList.toggle("hide",!c);$("t1").className=c?"ghost":"";$("t2").className=c?"":"ghost"}
+$("t1").onclick=()=>tab(false);$("t2").onclick=()=>tab(true);
+$("send").onclick=async()=>{const t=$("ct").value.trim();if(!t||!db)return;if(!myName)askName();
+ await db.collection("chat").doc("m"+Date.now()+Math.random().toString(36).slice(2,5)).set({text:t,by:me,name:myName||"אנונימית",ts:Date.now()});$("ct").value=""};
+$("ct").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
+render();
+const firebaseConfig = {
+  apiKey: "AIzaSyCo-B_yc_LRnveZYCLEB8cJ3ZufVeUeX8M",
+  authDomain: "collaborative-journal.firebaseapp.com",
+  projectId: "collaborative-journal",
+  storageBucket: "collaborative-journal.firebasestorage.app",
+  messagingSenderId: "450890606182",
+  appId: "1:450890606182:web:9b004374ff323b348d6fa7"
+};
+(async()=>{try{
+ try{me=localStorage.getItem("uid")||("u"+Math.random().toString(36).slice(2,10));localStorage.setItem("uid",me)}catch(e){}
+ if(!firebaseConfig.projectId){$("setup").classList.remove("hide");return}
+ firebase.initializeApp(firebaseConfig);db=firebase.firestore();
+ db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+ db.collection("chat").onSnapshot(s=>{const m=s.docs.map(d=>d.data()).sort((a,b)=>a.ts-b.ts).slice(-100);
+  $("chat").innerHTML=m.map(x=>`<div class="msg ${x.by===me?"me":""}"><small>${esc(x.name)}</small>${esc(x.text)}</div>`).join("");$("chat").scrollTop=1e9});
+ db.collection("settings").doc("theme").onSnapshot(s=>{if(s.exists)theme(s.data())});
+}catch(e){console.error(e)}})();
+</script></body></html>
